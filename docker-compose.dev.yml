@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Backend Development Service
+  backend-dev:
+    build:
+      context: ./ceyluxe-backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+    env_file:
+      - ./ceyluxe-backend/.env
+    volumes:
+      - ./ceyluxe-backend:/app
+      - /app/node_modules
+      - backend_uploads:/app/uploads
+    command: npm run dev
+    restart: unless-stopped
+    networks:
+      - ceyluxe-network
+
+  # Frontend Development Service
+  frontend-dev:
+    build:
+      context: ./ceyluxe
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    volumes:
+      - ./ceyluxe:/app
+      - /app/node_modules
+    command: npm run dev
+    restart: unless-stopped
+    networks:
+      - ceyluxe-network
+
+volumes:
+  backend_uploads:
+
+networks:
+  ceyluxe-network:
+    driver: bridge
